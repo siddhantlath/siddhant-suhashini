@@ -27,10 +27,25 @@ track.id='track';
 track.loop=true;
 track.preload='auto';
 track.setAttribute('playsinline','');
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+ (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const preferAAC=ios && !!track.canPlayType('audio/mp4');
+const primary=preferAAC?aac:mp3, secondary=preferAAC?mp3:aac;
+let bufferedAudio='';
 track.onerror=()=>{
- if(track.src===mp3 && track.canPlayType('audio/mp4'))track.src=aac;
+ if(track.src===primary)track.src=secondary;
 };
-track.src=mp3;
+// Fetch a complete AAC file on iOS so playback need not wait for media range requests.
+// Never replace a source that has already started playing.
+if(preferAAC && location.protocol==='https:'){
+ fetch(aac,{priority:'high'}).then(response=>{
+  if(!response.ok)throw Error('Audio unavailable');
+  return response.blob();
+ }).then(blob=>{
+  bufferedAudio=URL.createObjectURL(blob);
+  if(!track.src)track.src=bufferedAudio;
+ }).catch(()=>{if(!track.src)track.src=secondary});
+}else track.src=primary;
 </script>
 <style>
 /* Artwork, fonts, calendar and photos are embedded. */
@@ -209,6 +224,7 @@ nav{justify-content:start;padding:0 max(5vw,20px);gap:5vw;background:#fffbf2f5;c
 nav a{font-size:15px;letter-spacing:.14em;font-variant:normal}nav a.active,nav a:hover{color:#8d5019;text-decoration:none}
 #monogram{margin-right:auto;letter-spacing:-.045em;padding:0 6px}
 #music{margin-left:auto}
+#track[controls]{position:fixed;top:calc(var(--nav) + env(safe-area-inset-top) + 8px);right:4vw;width:min(320px,92vw);z-index:9}
 #progress{background:#a57532;height:2px}
 .hero{isolation:isolate;background:radial-gradient(ellipse at center,#fffaf2cb 0%,#fffbf083 39%,transparent 68%),var(--arch) center/100% 100% no-repeat;min-height:max(calc(100svh - var(--nav)),48vw,660px);padding:0;display:grid;place-items:center}
 .heroText{position:relative;top:auto;left:auto;color:var(--ink);padding:calc(min(7svh,4vw) + 4rem) 0 calc(min(8svh,5vw) + 4rem)}
@@ -928,41 +944,55 @@ function stopMusic(){
  track.pause();
  soundState();
 }
-track.onplay=track.onpause=track.onvolumechange=soundState;
+track.onplay=track.onvolumechange=soundState;
+track.onpause=()=>{
+ // An iPhone can interrupt playback without rejecting the play promise.
+ if(audible && track.paused && intro.hidden && !document.hidden && !$('#viewer').open){
+  track.controls=true;
+ }
+ soundState();
+};
 track.onplaying=()=>{
+ track.controls=false;
  clearTimeout(startTimer);
  soundState();
 };
 soundState();
-function play(source=track.src||mp3){
+function play(source=track.src||bufferedAudio||primary){
  if(!audible)return;
  const attempt=++audioAttempt;
  clearTimeout(startTimer);
  function failed(error){
   if(attempt!==audioAttempt)return;
   const blocked=error?.name==='NotAllowedError';
-  if(!blocked && source===mp3 && track.canPlayType('audio/mp4')){
-   play(aac);
+  if(!blocked && source===aac && bufferedAudio){
+   play(bufferedAudio);
+   return;
+  }
+  if(!blocked && source!==secondary){
+   play(secondary);
    return;
   }
   stopMusic();
-  if(!blocked)track.removeAttribute('src');
-  announce(blocked?'Tap Unmute to start the music.':'Music couldn’t load. Tap Unmute to retry.');
+  // Leave a native Play button available if scripted playback is denied.
+  if(!blocked)track.src=bufferedAudio||primary;
+  track.controls=true;
+  announce('Tap Play on the audio player or try Unmute again.');
  }
  if(track.src!==source || track.error)track.src=source;
  track.onerror=()=>failed(track.error);
  track.muted=false;
- try{track.volume=.55}catch{}
+ if(!ios)try{track.volume=.55}catch{}
  // Some mobile browsers leave play() pending indefinitely after a network failure.
  startTimer=setTimeout(()=>{
-  if(!track.paused && track.readyState<3)failed();
+  if(track.paused || track.readyState<3)failed();
  },7000);
  // Start synchronously during the tap so mobile playback has user activation.
  try{track.play()?.catch(failed)}catch(error){failed(error)}
 }
 sound.onclick=()=>{
  audible=!audible;
- if(!audible)stopMusic();
+ if(!audible){track.controls=false;stopMusic()}
  else if(document.body.classList.contains('opening'))play();
  soundState();
 };
@@ -1226,7 +1256,7 @@ if(!downloadPhoto.hidden)updatePhotoCount();
 trackPosition();
 $('#replay').onclick=()=>{
  if(sectionHashes.includes(location.hash))try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
- clearTimeout(arrivalTimer);page.classList.remove('arriving');stopMusic();try{track.currentTime=0}catch{}
+ clearTimeout(arrivalTimer);page.classList.remove('arriving');track.controls=false;stopMusic();try{track.currentTime=0}catch{}
  window.scrollTo({top:0,behavior:'instant'});
  main.inert=true;page.classList.remove('entered');page.classList.add('lock');
  intro.hidden=false;trigger.focus({preventScroll:true});
