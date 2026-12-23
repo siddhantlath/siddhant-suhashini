@@ -578,27 +578,29 @@ nav a:not(#monogram){letter-spacing:.125em}
 }
 
 
-#gallery{text-align:center;padding-block:clamp(62px,11vw,108px);--frame-gap:clamp(10px,3vw,34px)}
-.galleryAlbum{position:relative;max-width:840px;margin:auto;padding-block:20px}
-.galleryFrame{
+#events,#gallery{text-align:center;padding-block:clamp(62px,11vw,108px);--frame-gap:clamp(10px,3vw,34px)}
+.framedContent{position:relative;max-width:840px;margin:auto;padding-block:20px}
+#events .framedContent{max-width:1200px}
+@media print{.sectionFrame{display:none}.framedContent{padding:0}}
+.sectionFrame{
  position:absolute;inset:calc(-1 * var(--frame-gap));pointer-events:none;
  border:1px solid #b7873d;outline:1px solid var(--line);outline-offset:-5px;
  border-radius:18px;
 }
-.galleryFrame::before,.galleryFrame::after{
+.sectionFrame::before,.sectionFrame::after{
  content:"";position:absolute;left:50%;width:clamp(104px,24vw,186px);aspect-ratio:250/90;
  background:#fffaf0 var(--filigree) center / 96% auto no-repeat;
 }
-.galleryFrame::before{top:2px;transform:translate(-50%,-50%) rotate(180deg)}
-.galleryFrame::after{bottom:2px;transform:translate(-50%,50%)}
-.galleryFrame i{
+.sectionFrame::before{top:2px;transform:translate(-50%,-50%) rotate(180deg)}
+.sectionFrame::after{bottom:2px;transform:translate(-50%,50%)}
+.sectionFrame i{
  position:absolute;width:10px;height:10px;background:var(--ink);border:2px solid var(--foil);
  outline:1px solid #b7873d;transform:rotate(45deg)
 }
-.galleryFrame i:nth-child(odd){left:1px}
-.galleryFrame i:nth-child(even){right:1px}
-.galleryFrame i:nth-child(-n+2){top:1px}
-.galleryFrame i:nth-child(n+3){bottom:1px}
+.sectionFrame i:nth-child(odd){left:1px}
+.sectionFrame i:nth-child(even){right:1px}
+.sectionFrame i:nth-child(-n+2){top:1px}
+.sectionFrame i:nth-child(n+3){bottom:1px}
 #gallery h2{margin:10px auto 32px}
 #film,.photos{width:min(100%,840px);margin:auto}
 #gallery button{display:block;position:relative;overflow:hidden;padding:4px;border:1px solid var(--line);background:var(--paper);border-radius:5px}
@@ -697,6 +699,8 @@ html:has(dialog[open]){overflow:hidden}
 <a class="continue" href="#events">The celebrations<svg width="54" height="14" viewBox="0 0 54 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4H16L27 12L38 4H53M24 3L27 6L30 3L27 1Z"/></svg></a>
 </section>
 <section id="events" aria-label="Wedding celebrations">
+ <div class="framedContent">
+ <div class="sectionFrame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <header class="rise">
  <div class="painting lotusArt" aria-hidden="true"></div>
  <h2>The <i>celebrations</i></h2>
@@ -717,7 +721,9 @@ html:has(dialog[open]){overflow:hidden}
 <article class="event rise" id="reception"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Reception</h4><span class="time">7:00 PM – 9:00 PM</span></div></article></div></div>
 
 <div class="actions"><button class="action script-only" id="calendar" aria-haspopup="dialog" aria-controls="picker"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 2v6M17 2v6M12 12v7M8.5 15.5h7"/></svg>Add to calendar</button>
-<a class="textlink" href="#venue">Find the venue</a></div></section>
+<a class="textlink" href="#venue">Find the venue</a></div>
+ </div>
+</section>
 <section class="dark" id="venue"><svg aria-hidden="true" class="motif left" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg><svg aria-hidden="true" class="motif right" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg>
 <div class="rise"><svg width="44" height="54" viewBox="0 0 44 54" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><path d="M22 49C18 43 5 28 5 19a17 17 0 0 1 34 0c0 9-13 24-17 30Z"/><circle cx="22" cy="19" r="9"/><path d="M16 46C-3 52 41 52 28 46"/></svg>
 <div class="label rule">Our venue</div>
@@ -728,8 +734,8 @@ html:has(dialog[open]){overflow:hidden}
 </div></div>
 </section>
 <section id="gallery" aria-labelledby="galleryTitle">
- <div class="galleryAlbum">
- <div class="galleryFrame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="framedContent">
+ <div class="sectionFrame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <header class="rise">
   <p class="label rule">Gallery</p>
   <h2 id="galleryTitle">Our <i>moments</i></h2>
