@@ -862,11 +862,9 @@ document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{
  go(a.hash);
 });
 
-// Remember the guest’s choice even if the invitation is replayed.
+// Start each visit with music enabled. Respect mute through replays on this page.
 const track=$('#track'), music=$('#music'), sound=$('#sound');
 let audible=true, rampID=0, backgroundPause=false;
-const prefKey='ss-20270225-audio';
-try {audible=localStorage.getItem(prefKey)!=='mute'} catch {}
 function soundState(){
  sound.setAttribute('aria-pressed',String(audible));
  sound.title=audible?'Open without music':'Open with music';
@@ -876,7 +874,6 @@ function soundState(){
 }
 function chooseSound(on){
  audible=on;
- try {localStorage.setItem(prefKey,on?'play':'mute')} catch {}
  soundState();
 }
 track.onplay=track.onpause=soundState;
