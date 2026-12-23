@@ -382,7 +382,8 @@ button.textlink,.action{transition:color .3s,background-color .3s,box-shadow .3s
 #copyVenue{color:var(--foil)}
 #message{position:fixed;bottom:max(26px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,20px);max-width:92%;width:max-content;background:#3f1020;color:white;font:16px var(--sans);box-shadow:0 12px 18px #3d101f22;border:1px solid var(--foil);padding:12px 20px;opacity:0;pointer-events:none;transition:.25s;z-index:22}
 #message.show{opacity:1;transform:translate(-50%,0)}
-dialog{margin:auto;padding:42px 30px 32px;background:#fffaef;color:var(--ink);border:1px solid var(--gold);width:min(470px,93%);max-height:90svh;outline:1px solid #b68b4f88;outline-offset:-8px;box-shadow:0 16px 90px #30061240}
+dialog:not([open]){display:none}
+dialog{margin:auto;padding:42px 30px 32px;background:#fffaef;color:var(--ink);border:1px solid var(--gold);width:min(470px,93%);max-height:90vh;max-height:90svh;overscroll-behavior:contain;outline:1px solid #b68b4f88;outline-offset:-8px;box-shadow:0 16px 90px #30061240}
 dialog::backdrop{background:#30061194;backdrop-filter:blur(5px)}
 dialog[open]{animation:revealNames .32s both}
 body:has(dialog[open]){overflow:hidden}
@@ -624,7 +625,7 @@ nav a:not(#monogram){letter-spacing:.125em}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);margin-top:clamp(6px,1.5vw,16px)}
 .photos button{width:100%;aspect-ratio:1;min-height:0}
 #gallery button:hover{border-color:var(--gold);box-shadow:0 4px 14px #520f2322}
-#viewer{width:min(960px,95vw);padding:54px 10px 12px}
+#viewer{width:min(960px,95vw);max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:54px 10px 12px}
 #viewer :is(img,video,iframe){display:block;width:100%;max-height:calc(90svh - 70px);object-fit:contain;border:0}
 #viewer iframe{aspect-ratio:16/9;max-width:calc((90svh - 70px) * 16 / 9);margin:auto}
 #photoNav{position:absolute;inset:4px 58px auto;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--gold)}
@@ -633,7 +634,7 @@ nav a:not(#monogram){letter-spacing:.125em}
 #photoNav output{font:16px var(--sans)}
 html:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){
- nav{justify-content:space-between;gap:0;padding-inline:2vw}
+ nav{justify-content:space-between;gap:0;padding-inline:max(2vw,env(safe-area-inset-left)) max(2vw,env(safe-area-inset-right))}
  #monogram,#music{margin:0}
  nav a:not(#monogram){font-size:clamp(10px,3vw,13px);letter-spacing:.025em}
  #gallery button{padding:2px}
@@ -899,12 +900,17 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 const viewer=$('#viewer'), media=$('#media'), film=$('#film');
+const hasViewer=typeof viewer.showModal==='function';
 let resumeMusic=false;
 film.onclick=()=>{
+ const file=film.dataset.file;
+ if(!hasViewer){
+  location.assign(file||'https://www.youtube.com/watch?v='+film.dataset.youtube);
+  return;
+ }
  resumeMusic=!track.paused;
  cancelAnimationFrame(rampID);
  track.pause();
- const file=film.dataset.file;
  const player=document.createElement(file?'video':'iframe');
  player.title='Our pre-wedding film';
  if(file){
@@ -931,6 +937,7 @@ function showPhoto(index){
 }
 photos.forEach((button,index)=>{
  button.onclick=()=>{
+  if(!hasViewer){location.assign(button.querySelector('img').src);return}
   showPhoto(index);
   viewer.showModal();
  };
