@@ -25,6 +25,7 @@ const aac=new URL('assets/invitation-music.m4a',audioBase).href;
 const track=new Audio();
 track.id='track';
 track.loop=true;
+track.hidden=true;
 track.preload='auto';
 track.setAttribute('playsinline','');
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -224,7 +225,7 @@ nav{justify-content:start;padding:0 max(5vw,20px);gap:5vw;background:#fffbf2f5;c
 nav a{font-size:15px;letter-spacing:.14em;font-variant:normal}nav a.active,nav a:hover{color:#8d5019;text-decoration:none}
 #monogram{margin-right:auto;letter-spacing:-.045em;padding:0 6px}
 #music{margin-left:auto}
-#track[controls]{position:fixed;top:calc(var(--nav) + env(safe-area-inset-top) + 8px);right:4vw;width:min(320px,92vw);z-index:9}
+#track{display:none!important}
 #progress{background:#a57532;height:2px}
 .hero{isolation:isolate;background:radial-gradient(ellipse at center,#fffaf2cb 0%,#fffbf083 39%,transparent 68%),var(--arch) center/100% 100% no-repeat;min-height:max(calc(100svh - var(--nav)),48vw,660px);padding:0;display:grid;place-items:center}
 .heroText{position:relative;top:auto;left:auto;color:var(--ink);padding:calc(min(7svh,4vw) + 4rem) 0 calc(min(8svh,5vw) + 4rem)}
@@ -929,16 +930,86 @@ const music=$('#music'), sound=$('#sound');
 const musicLabel=music.querySelector('span');
 let audible=true, backgroundPause=false;
 let audioAttempt=0, startTimer;
+let context, decoded, node, startedAt=0, offset=0;
+let usingBuffer=false, requested=false;
+
+// Unlock the alternative audio path during the same tap as the invitation.
+function unlockAudio(){
+ try{
+  if(navigator.audioSession)navigator.audioSession.type='playback';
+ }catch{}
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  if(!context){
+   context=new AudioEngine({sampleRate:24000});
+   context.onstatechange=soundState;
+  }
+  if(context.state!=='running')context.resume().catch(()=>{});
+ }catch{}
+}
+function playingMusic(){
+ return usingBuffer ? !!node && context.state==='running' :
+  !track.paused && !track.muted && !track.error;
+}
+async function decodeMusic(){
+ for(const url of new Set([bufferedAudio,primary,secondary])){
+  if(!url)continue;
+  try{
+   const response=await fetch(url,{priority:'high'});
+   if(response.ok)return await context.decodeAudioData(await response.arrayBuffer());
+  }catch{}
+ }
+ throw Error('Music unavailable');
+}
+async function playBuffer(){
+ if(!requested||usingBuffer)return;
+ const attempt=++audioAttempt;
+ clearTimeout(startTimer);
+ usingBuffer=true;
+ track.onerror=null;
+ if(!decoded)offset=track.currentTime||0;
+ track.pause();
+ soundState();
+ try{
+  if(!context)throw Error('No audio context');
+  decoded=decoded||await decodeMusic();
+  if(attempt!==audioAttempt)return;
+  if(context.state!=='running')await Promise.race([context.resume(),new Promise(resolve=>setTimeout(resolve,1500))]);
+  if(attempt!==audioAttempt)return;
+  if(context.state!=='running')throw Error('Audio suspended');
+  const gain=context.createGain();
+  gain.gain.value=.55;
+  gain.connect(context.destination);
+  node=context.createBufferSource();
+  node.buffer=decoded;
+  node.loop=true;
+  node.connect(gain);
+  startedAt=context.currentTime;
+  node.start(0,offset%decoded.duration);
+  soundState();
+ }catch{
+  if(attempt!==audioAttempt)return;
+  stopMusic();
+  announce('Music paused. Tap Unmute to try again.');
+ }
+}
 function soundState(){
  sound.setAttribute('aria-pressed',String(audible));
  sound.title=audible?'Open without music':'Open with music';
- const playing=!track.paused && !track.muted && !track.error;
+ const playing=playingMusic() || (usingBuffer && !node);
  music.classList.toggle('on',playing);
  musicLabel.textContent=playing?'Mute':'Unmute';
  music.title=musicLabel.textContent+' music';
  music.setAttribute('aria-label',music.title);
 }
 function stopMusic(){
+ requested=false;
+ if(node){
+  offset=(offset+context.currentTime-startedAt)%decoded.duration;
+  node.stop();node.disconnect();node=null;
+ }
+ usingBuffer=false;
  audioAttempt++;
  clearTimeout(startTimer);
  track.pause();
@@ -946,20 +1017,22 @@ function stopMusic(){
 }
 track.onplay=track.onvolumechange=soundState;
 track.onpause=()=>{
- // An iPhone can interrupt playback without rejecting the play promise.
- if(audible && track.paused && intro.hidden && !document.hidden && !$('#viewer').open){
-  track.controls=true;
- }
+ if(requested && !usingBuffer && track.paused && !document.hidden)playBuffer();
  soundState();
 };
 track.onplaying=()=>{
- track.controls=false;
+ if(!requested || usingBuffer){track.pause();return}
  clearTimeout(startTimer);
  soundState();
 };
 soundState();
 function play(source=track.src||bufferedAudio||primary){
  if(!audible)return;
+ requested=true;
+ if(decoded && !usingBuffer && context.state==='running'){
+  playBuffer();
+  return;
+ }
  const attempt=++audioAttempt;
  clearTimeout(startTimer);
  function failed(error){
@@ -973,11 +1046,7 @@ function play(source=track.src||bufferedAudio||primary){
    play(secondary);
    return;
   }
-  stopMusic();
-  // Leave a native Play button available if scripted playback is denied.
-  if(!blocked)track.src=bufferedAudio||primary;
-  track.controls=true;
-  announce('Tap Play on the audio player or try Unmute again.');
+  playBuffer();
  }
  if(track.src!==source || track.error)track.src=source;
  track.onerror=()=>failed(track.error);
@@ -992,18 +1061,22 @@ function play(source=track.src||bufferedAudio||primary){
 }
 sound.onclick=()=>{
  audible=!audible;
- if(!audible){track.controls=false;stopMusic()}
- else if(document.body.classList.contains('opening'))play();
+ if(!audible)stopMusic();
+ else if(document.body.classList.contains('opening')){unlockAudio();play()}
  soundState();
 };
 music.onclick=()=>{
- audible=track.paused || track.muted || !!track.error;
- if(audible)play();
+ audible=!playingMusic() && !(usingBuffer&&!node);
+ if(audible){
+  if(usingBuffer)stopMusic();
+  unlockAudio();
+  play();
+ }
  else stopMusic();
 };
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
-  backgroundPause=!track.paused && audible;
+  backgroundPause=requested && audible;
   stopMusic();
  }else if(backgroundPause){backgroundPause=false;play()}
 });
@@ -1017,7 +1090,7 @@ film.onclick=()=>{
   location.assign(file||'https://www.youtube.com/watch?v='+film.dataset.youtube);
   return;
  }
- resumeMusic=!track.paused;
+ resumeMusic=requested;
  stopMusic();
  const player=document.createElement(file?'video':'iframe');
  player.title='Our pre-wedding film';
@@ -1092,6 +1165,7 @@ function reveal(){
 }
 function unfold(){
  if(page.classList.contains('opening')){finishNow();return}
+ if(audible && ios)unlockAudio();
  play();
  if(reduced.matches){ reveal();return }
  const rect=$('.insert').getBoundingClientRect();
@@ -1256,7 +1330,7 @@ if(!downloadPhoto.hidden)updatePhotoCount();
 trackPosition();
 $('#replay').onclick=()=>{
  if(sectionHashes.includes(location.hash))try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
- clearTimeout(arrivalTimer);page.classList.remove('arriving');track.controls=false;stopMusic();try{track.currentTime=0}catch{}
+ clearTimeout(arrivalTimer);page.classList.remove('arriving');stopMusic();offset=0;try{track.currentTime=0}catch{}
  window.scrollTo({top:0,behavior:'instant'});
  main.inert=true;page.classList.remove('entered');page.classList.add('lock');
  intro.hidden=false;trigger.focus({preventScroll:true});
