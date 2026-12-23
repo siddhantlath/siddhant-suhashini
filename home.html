@@ -578,7 +578,27 @@ nav a:not(#monogram){letter-spacing:.125em}
 }
 
 
-#gallery{text-align:center}
+#gallery{text-align:center;padding-block:clamp(62px,11vw,108px);--frame-gap:clamp(10px,3vw,34px)}
+.galleryAlbum{position:relative;max-width:840px;margin:auto;padding-block:20px}
+.galleryFrame{
+ position:absolute;inset:calc(-1 * var(--frame-gap));pointer-events:none;
+ border:1px solid #b7873d;outline:1px solid var(--line);outline-offset:-5px;
+ border-radius:18px;
+}
+.galleryFrame::before,.galleryFrame::after{
+ content:"";position:absolute;left:50%;width:clamp(104px,24vw,186px);aspect-ratio:250/90;
+ background:#fffaf0 var(--filigree) center / 96% auto no-repeat;
+}
+.galleryFrame::before{top:2px;transform:translate(-50%,-50%) rotate(180deg)}
+.galleryFrame::after{bottom:2px;transform:translate(-50%,50%)}
+.galleryFrame i{
+ position:absolute;width:10px;height:10px;background:var(--ink);border:2px solid var(--foil);
+ outline:1px solid #b7873d;transform:rotate(45deg)
+}
+.galleryFrame i:nth-child(odd){left:1px}
+.galleryFrame i:nth-child(even){right:1px}
+.galleryFrame i:nth-child(-n+2){top:1px}
+.galleryFrame i:nth-child(n+3){bottom:1px}
 #gallery h2{margin:10px auto 32px}
 #film,.photos{width:min(100%,840px);margin:auto}
 #gallery button{display:block;position:relative;overflow:hidden;padding:4px;border:1px solid var(--line);background:var(--paper);border-radius:5px}
@@ -708,6 +728,8 @@ html:has(dialog[open]){overflow:hidden}
 </div></div>
 </section>
 <section id="gallery" aria-labelledby="galleryTitle">
+ <div class="galleryAlbum">
+ <div class="galleryFrame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
  <header class="rise">
   <p class="label rule">Gallery</p>
   <h2 id="galleryTitle">Our <i>moments</i></h2>
@@ -728,6 +750,7 @@ html:has(dialog[open]){overflow:hidden}
   <button type="button"><img loading="lazy" src="assets/acff32a-siyaram-demo-gallery-7-scaled.webp" alt="Wedding photo 7"></button>
   <button type="button"><img loading="lazy" src="assets/5abc2fc-siyaram-demo-gallery-8-scaled.webp" alt="Wedding photo 8"></button>
   <button type="button"><img loading="lazy" src="assets/6a575e5-siyaram-demo-gallery-9-scaled.webp" alt="Wedding photo 9"></button>
+ </div>
  </div>
 </section>
 <dialog id="viewer" aria-label="Gallery">
