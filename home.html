@@ -96,7 +96,7 @@ body{font-family:C,Georgia,serif;background:var(--paper);color:var(--ink);-webki
 ::selection{background:#d7af7d;color:#431120}
 *,*:before,*:after{box-sizing:border-box}
 a,button,summary{-webkit-tap-highlight-color:transparent}
-nav,.label,nav a,.action,summary,.event .time,.mini,.env .date{font-family:var(--sans);font-weight:400}
+nav,.label,nav a,.action,summary,.event .time,.env .date{font-family:var(--sans);font-weight:400}
 h1,h2,h3,.copy strong{font-weight:400;letter-spacing:-.035em}
 h2{font-size:clamp(46px,5.3vw,90px)}
 .rule{gap:clamp(12px,1.3vw,24px)}
@@ -248,8 +248,7 @@ nav a{font-size:15px;letter-spacing:.14em;font-variant:normal}nav a.active,nav a
 .painting{width:clamp(96px,9.8vw,150px);aspect-ratio:1;background:var(--spots) 0 0 / 300% 200% no-repeat;mix-blend-mode:multiply}
 .lotusArt{background-position:100% 100%;margin:0 auto;width:clamp(90px,9vw,135px)}
 #events h2{margin:10px 0 20px}
-#events header>p:not(.mini){font-size:clamp(22px,2vw,31px)}
-#events .mini{margin-top:4px;line-height:1.4;color:#704837;font-size:16px;letter-spacing:.005em}
+#events header>p{font-size:clamp(22px,2vw,31px)}
 #itinerary{display:grid;grid-template-columns:1fr 1fr;margin:48px auto 25px;gap:7vw;max-width:1200px;position:relative}
 #itinerary:before{content:'';position:absolute;left:50%;inset-block:0;border-left:1px solid var(--line)}
 .day{margin:0;width:100%;max-width:none;text-align:left;scroll-margin-top:calc(var(--nav) + 24px)}
@@ -408,7 +407,6 @@ section:focus{outline:0}
 #sound{bottom:calc(16px + env(safe-area-inset-bottom));right:calc(16px + env(safe-area-inset-right))}
 #music{min-width:44px;min-height:44px}
 .condensed{white-space:nowrap}
-#events .mini{font-size:1rem}
 nav{padding-top:env(safe-area-inset-top);height:calc(var(--nav) + env(safe-area-inset-top));padding-inline:max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))}
 section{scroll-margin-top:calc(var(--nav) + env(safe-area-inset-top))}
 .hero .heroText .blessing{max-width:90vw}
@@ -589,7 +587,7 @@ nav a:not(#monogram){letter-spacing:.125em}
  .event{padding:17px 0;gap:10px}
  .event .painting{width:68px}
  .event h4{font-size:29px}
- .event .time,#events .mini,.day h3 span{font-size:13px}
+ .event .time,.day h3 span{font-size:13px}
  .painting,.ganesh{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .sign,footer p{font-size:24px}
 }
@@ -713,7 +711,7 @@ html:has(dialog[open]){overflow:hidden}
 <div class="ceremony rise">
  <div id="until" class="rule label">Until the wedding ceremony</div>
  <div class="when" id="clock" role="timer" aria-live="off"><span><em>00</em><small class="label">Days</small></span><span><em>00</em><small class="label">Hours</small></span><span><em>00</em><small class="label">Minutes</small></span><span><em>00</em><small class="label">Seconds</small></span></div>
- <p class="ceremony-date">25 February 2027 &nbsp;·&nbsp; 11:00 AM IST</p>
+ <p class="ceremony-date">25 February 2027 &nbsp;·&nbsp; 11:00 AM</p>
 </div>
 <a class="continue" href="#events">The celebrations<svg width="54" height="14" viewBox="0 0 54 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4H16L27 12L38 4H53M24 3L27 6L30 3L27 1Z"/></svg></a>
 </section>
@@ -724,20 +722,19 @@ html:has(dialog[open]){overflow:hidden}
  <div class="painting lotusArt" aria-hidden="true"></div>
  <h2>The <i>celebrations</i></h2>
  <p>Icon Grand by Bhagini, Bangalore</p>
- <p class="mini">All times in India Standard Time (IST)</p>
  </header>
  <div id="itinerary"><div class="day" id="day24"><h3><em>24</em><span>Wednesday<small>February 2027</small></span></h3>
-<article class="event rise" id="haldi"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Haldi</h4><span class="time">12:00 PM – 2:00 PM</span></div></article>
-<article class="event rise" id="sangeet"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Sangeet</h4><span class="time">7:00 PM – 9:00 PM</span></div></article>
+<article class="event rise" id="haldi"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Haldi</h4><span class="time">12:00 PM</span></div></article>
+<article class="event rise" id="sangeet"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Sangeet</h4><span class="time">7:00 PM</span></div></article>
 
 
 </div>
 <div class="day" id="day25"><h3><em>25</em><span>Thursday<small>February 2027</small></span></h3>
 
 
-<article class="event rise" id="baraat"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Baraat</h4><span class="time">9:30 AM – 11:00 AM</span></div></article>
-<article class="event rise" id="mandap"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Mandap</h4><span class="time">11:00 AM – 11:30 AM</span></div></article>
-<article class="event rise" id="reception"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Reception</h4><span class="time">7:00 PM – 9:00 PM</span></div></article></div></div>
+<article class="event rise" id="baraat"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Baraat</h4><span class="time">9:30 AM</span></div></article>
+<article class="event rise" id="mandap"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Mandap</h4><span class="time">11:00 AM</span></div></article>
+<article class="event rise" id="reception"><div class="painting" aria-hidden="true"></div><div class="eventInfo"><h4>Reception</h4><span class="time">7:00 PM</span></div></article></div></div>
 
 <div class="actions"><button class="action script-only" id="calendar" aria-haspopup="dialog" aria-controls="picker"><svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 2v6M17 2v6M12 12v7M8.5 15.5h7"/></svg>Add to calendar</button>
 <a class="textlink" href="#venue">Find the venue</a></div>
@@ -803,7 +800,7 @@ html:has(dialog[open]){overflow:hidden}
  <p>Save the full programme or a single event.</p>
  <button class="action" id="allEvents">Save all five events</button>
  <div id="choices"></div>
- <small>24–25 February 2027 · All times in IST</small>
+ <small>24–25 February 2027</small>
 </dialog>
 <dialog id="copySheet" aria-labelledby="copyTitle">
  <form method="dialog"><button aria-label="Close" class="dismiss">×</button></form>
@@ -1108,7 +1105,7 @@ async function copyText(value,confirmation){
 $('#copyVenue').onclick=()=>copyText(venue,'Venue copied');
 $('#share').onclick=async()=>{
  const title='Siddhant & Suhashini';
- const text=[title+' • 24–25 February 2027',venue,'',...events.map(([name,d,start,end])=>d+' Feb · '+name+' · '+time(start)+' – '+time(end)+' IST'),'',mapURL].join('\n');
+ const text=[title+' • 24–25 February 2027',venue,'',...events.map(([name,d,start])=>d+' Feb · '+name+' · '+time(start)),'',mapURL].join('\n');
  if(navigator.share)try{await navigator.share({title,text});return}catch(e){if(e.name==='AbortError')return}
  await copyText(text,'Wedding details copied');
 };
