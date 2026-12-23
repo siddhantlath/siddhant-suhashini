@@ -630,10 +630,13 @@ nav a:not(#monogram){letter-spacing:.125em}
 #viewer{width:min(960px,95vw);max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:54px 10px 12px}
 #viewer :is(img,video,iframe){display:block;width:100%;max-height:calc(90svh - 70px);object-fit:contain;border:0}
 #viewer iframe{aspect-ratio:16/9;max-width:calc((90svh - 70px) * 16 / 9);margin:auto}
-#photoNav{position:absolute;inset:4px 58px auto;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--gold)}
+#photoNav{position:absolute;inset:4px 58px auto;width:fit-content;margin-inline:auto;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--gold)}
 #photoNav button{width:44px;height:44px;font-size:26px}
 #photoNav button:hover{color:var(--ink)}
 #photoNav output{font:16px var(--sans)}
+#downloadPhoto{position:absolute;top:4px;left:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;color:var(--ink);font:16px var(--sans);text-decoration:none}
+#downloadPhoto:hover{color:var(--gold)}
+@media(max-width:540px){#downloadPhoto span{display:none}}
 html:has(dialog[open]){overflow:hidden}
 @media(max-width:600px){
  nav{justify-content:space-between;gap:0;padding-inline:max(2vw,env(safe-area-inset-left)) max(2vw,env(safe-area-inset-right))}
@@ -780,6 +783,10 @@ html:has(dialog[open]){overflow:hidden}
 </section>
 <dialog id="viewer" aria-label="Gallery">
  <form method="dialog"><button class="dismiss" aria-label="Close gallery">×</button></form>
+ <a id="downloadPhoto" hidden download aria-label="Download photo" title="Download photo">
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+  <span>Download photo</span>
+ </a>
  <div id="photoNav" hidden>
   <button aria-label="Previous photo">←</button>
   <output aria-live="polite"></output>
@@ -919,6 +926,7 @@ film.onclick=()=>{
  player.title='Our pre-wedding film';
  if(file){
   player.controls=true;
+  player.setAttribute('controlslist','nodownload');
   player.playsInline=true;
   player.autoplay=true;
   player.src=file;
@@ -930,12 +938,16 @@ film.onclick=()=>{
  viewer.showModal();
 };
 const photos=all('.photos button'), photoNav=$('#photoNav');
+const downloadPhoto=$('#downloadPhoto');
 let photoIndex=0;
 function showPhoto(index){
  photoIndex=(index+photos.length)%photos.length;
  const photo=photos[photoIndex].querySelector('img').cloneNode();
  photo.loading='eager';
  media.replaceChildren(photo);
+ downloadPhoto.href=photo.src;
+ downloadPhoto.download='Siddhant-Suhashini-'+String(photoIndex+1).padStart(2,'0')+'.jpg';
+ downloadPhoto.hidden=false;
  photoNav.hidden=photos.length<2;
  photoNav.querySelector('output').textContent=(photoIndex+1)+' / '+photos.length;
 }
@@ -955,6 +967,8 @@ viewer.onkeydown=e=>{
 };
 viewer.onclose=()=>{
  photoNav.hidden=true;
+ downloadPhoto.hidden=true;
+ downloadPhoto.removeAttribute('href');
  media.querySelector('video')?.pause();
  media.replaceChildren();
  if(resumeMusic)play();
