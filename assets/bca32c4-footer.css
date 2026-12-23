@@ -1,0 +1,36 @@
+/* Global footer: brand block + link sections (accordion on phones). Colours and type come from the existing footer; only the layout is new. */
+.inviteutsav-public-site .site-footer__inner{grid-template-columns:minmax(220px,1.1fr) 3fr;align-items:start}
+.inviteutsav-public-site .site-footer__nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-5) var(--sp-5)}
+.inviteutsav-public-site .site-footer__acc{margin:0}
+.inviteutsav-public-site .site-footer__acc > summary{list-style:none;cursor:default}
+.inviteutsav-public-site .site-footer__acc > summary::-webkit-details-marker{display:none}
+.inviteutsav-public-site .site-footer__acc > summary h5{margin:0 0 .8rem}
+.inviteutsav-public-site .site-footer__acc ul{list-style:none;margin:0;padding:0}
+.inviteutsav-public-site .site-footer__acc li{margin:0 0 .45rem}
+.inviteutsav-public-site .site-footer__acc li a{color:rgba(255,255,255,.78);text-decoration:none;font-size:.95rem}
+.inviteutsav-public-site .site-footer__acc li a:hover{color:#fff;text-decoration:underline}
+.inviteutsav-public-site .site-footer__serving{display:flex;gap:.5rem;align-items:center;color:rgba(255,255,255,.78);font-size:.95rem}
+.inviteutsav-public-site .site-footer__serving svg{width:18px;height:18px;flex:0 0 18px}
+.inviteutsav-public-site .site-footer__tagline{margin-top:var(--sp-3);font-family:var(--font-display);font-style:italic;color:var(--gold-300);font-size:1rem;line-height:1.4}
+.inviteutsav-public-site .site-footer__legal{flex-wrap:wrap}
+
+/* tablet: two columns of sections */
+@media (max-width:1100px){
+  .inviteutsav-public-site .site-footer__inner{grid-template-columns:1fr}
+  .inviteutsav-public-site .site-footer__nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .inviteutsav-public-site .site-footer__nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* phones: accordion (the links stay in the HTML; details just collapses them) */
+@media (max-width:560px){
+  .inviteutsav-public-site .site-footer__nav{grid-template-columns:1fr;gap:0}
+  .inviteutsav-public-site .site-footer__acc{border-top:1px solid rgba(255,255,255,.14)}
+  .inviteutsav-public-site .site-footer__acc:last-child{border-bottom:1px solid rgba(255,255,255,.14)}
+  .inviteutsav-public-site .site-footer__acc > summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:14px 2px}
+  .inviteutsav-public-site .site-footer__acc > summary h5{margin:0}
+  .inviteutsav-public-site .site-footer__acc > summary::after{content:"+";font-size:1.3rem;line-height:1;color:var(--gold-300)}
+  .inviteutsav-public-site .site-footer__acc[open] > summary::after{content:"\2212"}
+  .inviteutsav-public-site .site-footer__acc ul{padding:0 2px 14px}
+  .inviteutsav-public-site .site-footer__acc li a{display:inline-block;padding:3px 0}
+}
