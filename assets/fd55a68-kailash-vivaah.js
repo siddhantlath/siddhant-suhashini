@@ -63,7 +63,7 @@
     const btn = $('#musicToggle');
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(playing));
-    btn.setAttribute('aria-label', playing ? 'Pause background music' : 'Play background music');
+    btn.setAttribute('aria-label', playing ? 'Mute music' : 'Unmute music');
     const icon = $('.music-icon', btn);
     if (icon) icon.textContent = playing ? '❚❚' : '♪';
   }
@@ -83,8 +83,15 @@
         syncMusicUI(false);
       }
     });
+    let resumeOnReturn = false;
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && !music.paused) music.pause();
+      if (document.hidden) {
+        resumeOnReturn = !music.paused;
+        music.pause();
+      } else if (resumeOnReturn) {
+        resumeOnReturn = false;
+        music.play().catch(() => syncMusicUI(false));
+      }
     });
   }
 
@@ -485,13 +492,17 @@
     function currentIndex() {
       let closest = 0, min = Infinity;
       slides.forEach((s, i) => {
-        const d = Math.abs(s.offsetLeft - track.scrollLeft);
+        const d = Math.abs(s.offsetLeft - slides[0].offsetLeft - track.scrollLeft);
         if (d < min) { min = d; closest = i; }
       });
       return closest;
     }
     function updateDots() {
       const i = currentIndex();
+      const photo = slides[i].querySelector('img');
+      const save = $('#savePhoto');
+      save.href = photo.src;
+      save.setAttribute('aria-label', 'Download photo ' + (i + 1) + ': ' + photo.alt);
       dots.forEach((d, x) => d.classList.toggle('active', x === i));
     }
     let scrollRaf = 0;
