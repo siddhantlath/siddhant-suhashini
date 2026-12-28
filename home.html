@@ -76,14 +76,12 @@ section{position:relative}
 .family>div+div{border-left:1px solid #dab16c77}
 .family p{margin-top:12px}
 .lotus{width:86px;display:block;margin-inline:auto;color:var(--foil);overflow:visible}
-.lotus path{stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 2.3s}
-.seen .lotus path{stroke-dashoffset:0}
 .event .time{display:block}
 .when span{display:grid}
 details{border-block:1px solid #b4874859;text-align:left}
 summary{list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-.rise{opacity:0;transform:translateY(18px)}
+.rise{opacity:0;transform:translateY(12px)}
 .rise.seen,.rise:focus-within,body:not(.lock):not(.entered) .rise{opacity:1;transform:none}
 @media(max-width:760px){.family{display:grid}.family>div+div{border:none}}
 @media(max-width:700px){:root{--nav:58px}}
@@ -222,7 +220,7 @@ h2{font-size:clamp(46px,5.3vw,90px)}
 .insert>span{margin-top:0;font-size:8.4cqw}.insert .dev{font-family:D,serif;display:block;font-size:3.3cqw;line-height:1.5;margin-bottom:1cqw}
 @media(min-aspect-ratio:1001/1000){.copy strong{font-size:min(7vw,11.5svh,150px)}.lake{background:radial-gradient(ellipse 31% 34% at 50% 25%,#fffbf0cf,#fff9ec85 72%,transparent 100%),radial-gradient(ellipse at center,#fff8e97a 0%,#fff9eb55 36%,transparent 68%),var(--lake) center/100% 100% no-repeat}}
 nav{justify-content:start;padding:0 max(5vw,20px);gap:5vw;background:#fffbf2f5;color:var(--ox)}
-nav a{font-size:15px;letter-spacing:.14em;font-variant:normal}nav a.active,nav a:hover{color:#8d5019;text-decoration:none}
+nav a{transition:color .32s;font-size:15px;letter-spacing:.14em;font-variant:normal}nav a.active,nav a:focus-visible{color:#8d5019;text-decoration:none}
 #monogram{margin-right:auto;letter-spacing:-.045em;padding:0 6px}
 #music{margin-left:auto}
 #track{display:none!important}
@@ -351,7 +349,11 @@ footer p{font:400 clamp(50px,6vw,120px)/1.1 C;letter-spacing:-.04em;margin:1.1vw
  #intro .twinkle,.visible>.twinkle{animation-play-state:running}
  .drift span{animation:drift var(--length) var(--delay) cubic-bezier(.42,.08,.68,.96) 1 both;animation-play-state:paused}
  #intro .drift span,.entered .visible>.drift span{animation-play-state:running}
- .copy .crest path{stroke-dasharray:360;animation:traceLotus 1.6s cubic-bezier(.3,.1,.2,1) both}
+ :root{--settle:cubic-bezier(.22,.61,.32,1);--reveal:.84s var(--settle)}
+ .copy .crest path[pathLength],.rise.seen .lotus path{
+  stroke-dasharray:1;animation:traceLotus 1.35s var(--settle) both
+ }
+ .arriving .ganesh{animation:highlight var(--reveal) 2.45s both}
  .env .seal:after{animation-duration:5s;animation-iteration-count:3}
  .arriving .heroText h1>*{display:inline-block;animation:ink .96s 2.51s both}
  .arriving .heroText h1 i{animation-delay:2.69s}
@@ -359,26 +361,30 @@ footer p{font:400 clamp(50px,6vw,120px)/1.1 C;letter-spacing:-.04em;margin:1.1vw
  .arriving .heroText .welcomeNote,.arriving .heroText .label,.arriving .heroText .place,.arriving .heroText .continue{animation:revealNames .81s 3.05s both}
  .arriving .heroText .place{animation-delay:3.14s}
  .arriving .heroText .continue{animation-delay:3.24s}
- .entered .visible .continue svg{animation:nudge 1.9s ease-in-out 3}
- .motif{transition:opacity 1.2s ease}
- :is(#family,#venue) .motif{animation:turn 104s linear 1;animation-play-state:paused}
- :is(#family,#venue).visible .motif{animation-play-state:running}
- :is(#family,#venue) .motif.right{animation-direction:reverse}
- .seen .family>div{animation:ink 1.04s .12s both}
- .seen .family>div+div{animation-delay:.29s}
- .seen .painting{animation:spring .96s both}
- .rule:before,.rule:after{transform-origin:right}
- .seen .rule:before,.seen .rule:after{animation:extend .9s .13s both}
- .seen .rule:after{transform-origin:left}
- .eventInfo{transition:translate .4s ease}
- .event:hover .eventInfo{translate:3px}
- .rise{transition:opacity .74s ease,transform .85s cubic-bezier(.24,.54,.22,1)}
+ .entered .continue.visible svg{animation:nudge 1.9s ease-in-out 3}
+ .motif{
+  transform-origin:center;transform-box:view-box;
+  animation:turn 104s linear infinite;animation-play-state:paused
+ }
+ .entered .visible>.motif{animation-play-state:running}
+ .motif.right{animation-direction:reverse}
+ .family.seen>div{animation:ink var(--reveal) both}
+ .family.seen>div+div{animation-delay:.12s}
+ .rise.seen .painting{animation:highlight var(--reveal) both}
+ .rule:before{transform-origin:right}
+ .rule:after{transform-origin:left}
+ .entered .rule.seen:before,.entered .rule.seen:after{animation:extend var(--reveal) .1s both}
+ .arriving .heroText .rule:before,.arriving .heroText .rule:after{animation-delay:.18s}
+ .rise{transition:opacity var(--reveal),transform var(--reveal)}
+ .eventInfo{transition:translate .32s var(--settle)}
+ @media(hover:hover){.event:hover .eventInfo{translate:3px}}
+
 }
-@keyframes traceLotus{from{stroke-dashoffset:360}to{stroke-dashoffset:0}}
+@keyframes traceLotus{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes extend{from{scale:0 1}to{scale:1 1}}
 @keyframes nudge{50%{transform:translateY(5px)}}
 @keyframes turn{from{transform:translateY(-50%) rotate(0)}to{transform:translateY(-50%) rotate(360deg)}}
-@keyframes spring{0%{opacity:0;scale:.92;rotate:-5deg}100%{opacity:1;scale:1;rotate:0deg}}
+@keyframes highlight{from{transform:scale(.95);opacity:.55}to{transform:scale(1);opacity:1}}
 @keyframes ink{from{opacity:0;translate:0 .22em}to{opacity:1;translate:0 0}}
 @keyframes waterlight{0%,10%{opacity:0;transform:translateX(-8px)}38%{opacity:.85}50%{opacity:.36}82%{opacity:.74}100%{opacity:.1;transform:translateX(9px)}}
 @keyframes drift{
@@ -400,7 +406,8 @@ footer p{font:400 clamp(50px,6vw,120px)/1.1 C;letter-spacing:-.04em;margin:1.1vw
 nav{background:#fffbf2}
 nav a:not(#monogram){position:relative}
 nav a:not(#monogram):after{content:"";position:absolute;bottom:3px;width:100%;height:1px;left:0;background:var(--gold);transform:scaleX(0);transition:transform .38s}
-nav a.active:after,nav a:hover:after{transform:scaleX(1)!important}
+nav a.active:after,nav a:focus-visible:after{transform:scaleX(1)}
+@media(hover:hover){nav a:hover{color:#8d5019}nav a:hover:after{transform:scaleX(1)}}
 #progress{width:100%;transform:scaleX(0);transform-origin:left}
 
 #venue .textlink{color:var(--foil)}
@@ -570,7 +577,8 @@ section{scroll-margin-top:calc(var(--nav) + env(safe-area-inset-top))}
 .initials text{font:italic 39px C;fill:var(--ink)}
 .initials text+text{fill:#9c641b}
 .initials g{transform-origin:center;transition:transform .5s ease}
-#monogram:hover .initials g{transform:rotate(16deg)}
+#monogram:is(:active,:focus-visible) .initials g{transform:rotate(12deg)}
+@media(hover:hover){#monogram:hover .initials g{transform:rotate(12deg)}}
 nav a:not(#monogram){letter-spacing:.125em}
 @media(max-width:760px){nav a:not(#monogram){letter-spacing:.07em;font-size:13px}.initials{width:48px;height:43px}}
 @media(max-width:365px){nav a:not(#monogram){font-size:12px;letter-spacing:.055em}.initials{width:43px}}
@@ -674,7 +682,9 @@ nav a:not(#monogram){letter-spacing:.125em}
 #film span{position:absolute;inset:0;display:grid;place-items:center;margin:auto;width:64px;height:64px;border-radius:50%;border:1px solid var(--foil);color:var(--foil);background:var(--ox);font-size:24px}
 .photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,16px);margin-top:clamp(6px,1.5vw,16px)}
 .photos button{width:100%;aspect-ratio:1;min-height:0}
-#gallery button:hover{border-color:var(--gold);box-shadow:0 4px 14px #520f2322}
+#gallery button{transition:border-color .32s,box-shadow .32s}
+#gallery button:is(:active,:focus-visible){border-color:var(--gold);box-shadow:0 4px 14px #520f2322}
+@media(hover:hover){#gallery button:hover{border-color:var(--gold);box-shadow:0 4px 14px #520f2322}}
 #viewer{width:min(960px,95vw);max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:54px 10px 12px}
 #viewer :is(img,video,iframe){display:block;width:100%;max-height:calc(90vh - 70px);max-height:calc(90svh - 70px);object-fit:contain;border:0}
 #viewer iframe{aspect-ratio:16/9;max-width:calc((90svh - 70px) * 16 / 9);margin:auto}
@@ -722,8 +732,8 @@ html:has(dialog[open]){overflow:hidden}
 <div class="lake" aria-hidden="true"></div><span class="twinkle" aria-hidden="true"></span><span class="drift" aria-hidden="true"></span><button id="open" aria-label="Open Siddhant and Suhashini’s wedding invitation" aria-describedby="shortDate">
 <span class="copy">
 <svg class="crest" viewBox="0 0 120 54" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-<path d="M60 44Q37 29 60 3Q83 29 60 44Z M60 44Q28 43 26 13Q59 17 60 44ZM60 44Q92 43 94 13Q61 17 60 44Z" fill="#c4863e" fill-opacity=".08"/>
-<path d="M28 26Q19 23 7 27Q23 52 57 45M92 26Q101 23 113 27Q97 52 63 45M45 20L42 8Q50 11 52 15M75 20L78 8Q70 11 68 15M60 44V16M60 44L36 24M60 44L84 24"/>
+<path pathLength="1" d="M60 44Q37 29 60 3Q83 29 60 44Z M60 44Q28 43 26 13Q59 17 60 44ZM60 44Q92 43 94 13Q61 17 60 44Z" fill="#c4863e" fill-opacity=".08"/>
+<path pathLength="1" d="M28 26Q19 23 7 27Q23 52 57 45M92 26Q101 23 113 27Q97 52 63 45M45 20L42 8Q50 11 52 15M75 20L78 8Q70 11 68 15M60 44V16M60 44L36 24M60 44L84 24"/>
 <path fill="currentColor" d="M58 50l2-2 2 2-2 2Z M17 17a1.4 1.4 0 1 0 0 .1 M103 17a1.4 1.4 0 1 0 0 .1"/></svg><span class="label rule">The wedding of</span><strong>Siddhant <i>&amp;</i> Suhashini</strong><span class="coverDate" id="shortDate">24 – 25 February 2027</span></span>
 <span class="env" aria-hidden="true">
 <span class="back"></span>
@@ -773,7 +783,7 @@ html:has(dialog[open]){overflow:hidden}
  <a href="#family" class="continue">Our families<svg width="54" height="14" viewBox="0 0 54 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 4H16L27 12L38 4H53M24 3L27 6L30 3L27 1Z"/></svg></a>
 </div></section>
 <section class="dark" id="family" aria-label="Our families"><svg aria-hidden="true" class="motif left" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg><svg aria-hidden="true" class="motif right" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg>
-<div class="rise"><svg aria-hidden="true" class="lotus" viewBox="0 0 100 56" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M50 49Q25 30 50 3Q75 30 50 49ZM50 49Q21 50 16 13Q41 18 50 49ZM50 49Q79 50 84 13Q59 18 50 49Z"/><path d="M22 32L3 28Q19 59 50 49Q81 59 97 28L78 32M35 54H65"/></svg>
+<div class="rise"><svg aria-hidden="true" class="lotus" viewBox="0 0 100 56" stroke="currentColor" stroke-width="1.4" fill="none"><path pathLength="1" d="M50 49Q25 30 50 3Q75 30 50 49ZM50 49Q21 50 16 13Q41 18 50 49ZM50 49Q79 50 84 13Q59 18 50 49Z"/><path pathLength="1" d="M22 32L3 28Q19 59 50 49Q81 59 97 28L78 32M35 54H65"/></svg>
 
 <h2>Our <i>families</i></h2>
 <p class="lead">With our parents’ blessings, we invite you to join us as we take seven sacred steps together.</p>
@@ -812,7 +822,7 @@ html:has(dialog[open]){overflow:hidden}
  </div>
 </section>
 <section class="dark" id="venue"><svg aria-hidden="true" class="motif left" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg><svg aria-hidden="true" class="motif right" viewBox="-200 -200 400 400" fill="none"><use href="#flower"/></svg>
-<div class="rise"><svg aria-hidden="true" class="lotus" viewBox="0 0 100 56" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M50 49Q25 30 50 3Q75 30 50 49ZM50 49Q21 50 16 13Q41 18 50 49ZM50 49Q79 50 84 13Q59 18 50 49Z"/><path d="M22 32L3 28Q19 59 50 49Q81 59 97 28L78 32M35 54H65"/></svg>
+<div class="rise"><svg aria-hidden="true" class="lotus" viewBox="0 0 100 56" stroke="currentColor" stroke-width="1.4" fill="none"><path pathLength="1" d="M50 49Q25 30 50 3Q75 30 50 49ZM50 49Q21 50 16 13Q41 18 50 49ZM50 49Q79 50 84 13Q59 18 50 49Z"/><path pathLength="1" d="M22 32L3 28Q19 59 50 49Q81 59 97 28L78 32M35 54H65"/></svg>
 <div class="label rule">Our venue</div>
 <h2>Icon Grand <i>by Bhagini</i></h2>
 <p>Bangalore, Karnataka</p><p class="venueNote">All five celebrations will be held here.</p>
@@ -882,7 +892,7 @@ function observeSections(selector){
   if(inView) inView.observe(el); else el.classList.add('seen','visible')
  });
 }
-observeSections('.rise,#welcome,#family,#venue');
+observeSections('.rise,#welcome,#family,#venue,.continue,.family,main .rule');
 // A short scatter of petals stays outside the text column.
 all('.drift').forEach(layer=>{
  for(let i=0;i<9;i++){
