@@ -1,0 +1,15 @@
+{
+  "rewrites": [
+    {
+      "source": "/(index[.]html|home[.]html)?",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(WhatsApp/.*|.*(Twitterbot|facebookexternalhit|Facebot|LinkedInBot|TelegramBot|Slackbot|Discordbot).*)"
+        }
+      ],
+      "destination": "/preview.html"
+    }
+  ]
+}
