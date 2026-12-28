@@ -169,6 +169,26 @@ h2{font-size:clamp(46px,5.3vw,90px)}
 @keyframes clear{to{opacity:0;transform:translateY(-10px)}}
 @keyframes breakSeal{0%{transform:scale(1)}20%{transform:scale(.95)}55%{transform:translateY(-5%) scale(1.17) rotate(-11deg);opacity:1}100%{transform:translateY(-78%) scale(1.25) rotate(-20deg);opacity:0}}
 @keyframes unfold{0%{transform:rotateX(0);z-index:5}49.9%{transform:rotateX(89.8deg);z-index:5}50%{transform:rotateX(90deg);z-index:1}100%{transform:rotateX(179.5deg);z-index:1}}
+/* Fold in the screen plane on phones so the clipped flap stays visible. */
+@media (pointer:coarse), (max-width:800px){
+ .env{perspective:none}
+ .hinge{transform-style:flat}
+ .hinge .lining{transform:none}
+ .opening .hinge{animation:foldMobile 1.05s .34s ease-in-out both,dropSleeve 1s 1.1s cubic-bezier(.6,0,.77,.27) forwards}
+ .opening .face{visibility:hidden;transition:visibility 0s .865s;animation:none}
+}
+@keyframes foldMobile{
+ 0%{transform:scaleY(1);z-index:5;animation-timing-function:ease-in}
+ 50%{transform:scaleY(0);z-index:5;animation-timing-function:ease-out}
+ 50.01%{transform:scaleY(-.001);z-index:1;animation-timing-function:ease-out}
+ 100%{transform:scaleY(-1);z-index:1}
+}
+@media (prefers-reduced-motion:reduce){
+ .opening .hinge{transform:scaleY(-1);z-index:1}
+ .opening .lining{transform:none}
+ .opening .face,.opening .copy,.opening .prompt,.opening .seal,.opening .env:before{visibility:hidden}
+ .opening #intro{animation:dissolve .25s .35s both!important}
+}
 @keyframes cast{to{filter:brightness(.7)}}
 @keyframes dropSleeve{0%{translate:0 0}36%{opacity:1}100%{translate:0 134svh;opacity:.25}}
 @keyframes drawCard{
@@ -1013,18 +1033,20 @@ function reveal(){
  $('#welcome').focus({preventScroll:true});
 }
 function unfold(){
- if(page.classList.contains('opening')){finishNow();return}
+ if(page.classList.contains('opening'))return
  play();
- if(reduced.matches){ reveal();return }
  const rect=$('.insert').getBoundingClientRect();
  const scale=Math.max(innerWidth/rect.width,innerHeight/rect.height);
  $('.insert').style.setProperty('--zoom',Math.max(3,scale*1.5));
  skip.hidden=false;
  page.classList.add('opening','arriving');
  if(trigger.matches(':focus-visible'))skip.focus({preventScroll:true});
- openingTimer=setTimeout(reveal,2890);
+ openingTimer=setTimeout(reveal,reduced.matches?1000:4500);
  arrivalTimer=setTimeout(()=>page.classList.remove('arriving'),4600);
 }
+intro.addEventListener('animationend',event=>{
+ if(event.target===intro && event.animationName==='dissolve' && page.classList.contains('opening'))reveal();
+});
 trigger.onclick=unfold;
 reduced.addEventListener?.("change",()=>{if(reduced.matches&&page.classList.contains('opening'))finishNow()});
 function finishNow(){
