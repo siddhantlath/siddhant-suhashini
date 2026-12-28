@@ -1,7 +1,7 @@
 {
-  "rewrites": [
+  "routes": [
     {
-      "source": "/(index[.]html|home[.]html)?",
+      "src": "^/(index[.]html|home[.]html)?$",
       "has": [
         {
           "type": "header",
@@ -9,7 +9,7 @@
           "value": "(WhatsApp/.*|.*(Twitterbot|facebookexternalhit|Facebot|LinkedInBot|TelegramBot|Slackbot|Discordbot).*)"
         }
       ],
-      "destination": "/preview.html"
+      "dest": "/preview.html"
     }
   ]
 }
