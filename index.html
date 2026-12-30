@@ -692,6 +692,17 @@ nav a:not(#monogram){letter-spacing:.125em}
 @media(hover:hover){#gallery button:hover{border-color:var(--gold);box-shadow:0 4px 14px #520f2322}}
 #viewer{width:min(960px,95vw);max-width:calc(100vw - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:54px 10px 12px}
 #viewer :is(img,video,iframe){display:block;width:100%;max-height:calc(90vh - 70px);max-height:calc(90svh - 70px);object-fit:contain;border:0}
+#film span{box-shadow:0 0 0 4px #520f2370,0 3px 14px #30061155;width:clamp(50px,9vw,66px);height:clamp(50px,9vw,66px)}
+#film:is(:hover,:focus-visible) span{background:var(--ink);color:white}
+#viewer .dismiss{display:grid;place-items:center;top:5px;border-radius:50%;background:#b9864e18}
+#viewer video:not(:fullscreen){aspect-ratio:16/9;background:#160609;max-height:calc(90vh - 128px);max-height:calc(90svh - 128px)}
+#filmTools{display:flex;align-items:center;justify-content:center;gap:clamp(0px,1vw,12px);margin-top:6px}
+#filmTools :is(button,select){min-height:44px;min-width:44px;font:16px var(--sans);color:var(--ink);border-radius:8px;cursor:pointer}
+#filmTools select{background:transparent;border:1px solid var(--line)}
+#filmTools button{display:grid;place-items:center}
+#filmTools button:hover{background:#b9864e20}
+#filmTools button svg{grid-area:1/1}
+#filmTools button span{grid-area:1/1;font:600 11px sans-serif;padding-top:4px}
 #viewer iframe{aspect-ratio:16/9;max-width:calc((90svh - 70px) * 16 / 9);margin:auto}
 #photoNav{position:absolute;inset:4px 58px auto;width:fit-content;margin-inline:auto;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--gold)}
 #photoNav button{width:44px;height:44px;font-size:26px}
@@ -850,7 +861,7 @@ html:has(dialog[open]){overflow:hidden}
 <div id="message" role="status"></div>
 
 <dialog id="viewer" aria-label="Gallery">
- <form method="dialog"><button class="dismiss" aria-label="Close gallery">×</button></form>
+ <form method="dialog"><button class="dismiss" aria-label="Close gallery"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></form>
  <a id="downloadPhoto" hidden download aria-label="Download photo" title="Download photo">
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
   <span>Download photo</span>
@@ -861,6 +872,15 @@ html:has(dialog[open]){overflow:hidden}
   <button aria-label="Next photo">→</button>
  </div>
  <div id="media"></div>
+ <div id="filmTools" role="group" aria-label="Teaser controls" hidden>
+  <button type="button" aria-label="Replay from start" title="Replay from start" data-replay><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/><path fill="currentColor" stroke="none" d="M10 9v7l6-3.5Z"/></svg></button>
+  <button type="button" aria-label="Back 10 seconds" title="Back 10 seconds" data-seek="-10"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5a11 11 0 1 1-10 6M20 1l-5 4 5 4"/></svg><span>−10</span></button>
+  <button type="button" aria-label="Forward 10 seconds" title="Forward 10 seconds" data-seek="10"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5a11 11 0 1 0 10 6M10 1l5 4-5 4"/></svg><span>+10</span></button>
+  <select aria-label="Playback speed" title="Playback speed">
+   <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+  </select>
+  <button type="button" data-pip hidden aria-label="Picture in picture" title="Picture in picture"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="8" height="6" fill="currentColor"/></svg></button>
+ </div>
 </dialog>
 <section id="gallery" aria-labelledby="galleryTitle">
  <div class="framedContent">
@@ -872,7 +892,7 @@ html:has(dialog[open]){overflow:hidden}
  <!-- To use an uploaded film, set data-file to its path, e.g. assets/film.mp4. -->
  <button type="button" id="film" data-file="assets/teaser-siddhant.mp4" aria-label="Play our pre-wedding teaser">
   <img src="assets/teaser-7443.jpg" alt="">
-  <span aria-hidden="true">▶</span>
+  <span aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4a1 1 0 0 1 1.5-.87l13 8a1 1 0 0 1 0 1.74l-13 8A1 1 0 0 1 6 20Z"/></svg></span>
  </button>
 <!-- Enable the envelope and controls before parsing the embedded JPEGs. -->
 <script>
@@ -982,6 +1002,36 @@ document.addEventListener('visibilitychange',()=>{
 const viewer=$('#viewer'), media=$('#media'), film=$('#film');
 const hasViewer=typeof viewer.showModal==='function';
 let resumeMusic=false;
+const filmTools=$('#filmTools');
+function setupFilmTools(video){
+ const speed=filmTools.querySelector('select');
+ const pip=filmTools.querySelector('[data-pip]');
+ filmTools.hidden=false;
+ speed.value='1';
+ speed.onchange=()=>{video.playbackRate=Number(speed.value)};
+ video.onratechange=()=>{
+  const rate=String(video.playbackRate);
+  if(!Array.from(speed.options).some(o=>o.value===rate))speed.add(new Option(rate+'×',rate));
+  speed.value=rate;
+ };
+ filmTools.querySelector('[data-replay]').onclick=()=>{
+  video.currentTime=0;
+  video.play().catch(()=>{}); // Native play remains available if autoplay is blocked.
+ };
+ for(const button of filmTools.querySelectorAll('[data-seek]')){
+  button.onclick=()=>{
+   if(Number.isFinite(video.duration))
+    video.currentTime=Math.max(0,Math.min(video.duration,video.currentTime+Number(button.dataset.seek)));
+  };
+ }
+ pip.hidden=!(document.pictureInPictureEnabled && video.requestPictureInPicture);
+ pip.onclick=async()=>{
+  try{
+   if(document.pictureInPictureElement===video)await document.exitPictureInPicture();
+   else await video.requestPictureInPicture();
+  }catch{pip.hidden=true}
+ };
+}
 film.onclick=()=>{
  const file=film.dataset.file;
  if(!hasViewer){
@@ -997,6 +1047,7 @@ film.onclick=()=>{
   player.setAttribute('controlslist','nodownload');
   player.playsInline=true;
   player.autoplay=true;
+  setupFilmTools(player);
   player.src=file;
  }else{
   player.allow='autoplay; fullscreen';
@@ -1044,7 +1095,14 @@ viewer.onclose=()=>{
  photoNav.hidden=true;
  downloadPhoto.hidden=true;
  downloadPhoto.removeAttribute('href');
- media.querySelector('video')?.pause();
+ filmTools.hidden=true;
+ const video=media.querySelector('video');
+ if(video){
+  if(document.pictureInPictureElement===video)document.exitPictureInPicture().catch(()=>{});
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+ }
  media.replaceChildren();
  if(resumeMusic)play();
  resumeMusic=false;
