@@ -418,6 +418,7 @@ nav a.active:after,nav a:focus-visible:after{transform:scaleX(1)}
 #venue .textlink{color:var(--foil)}
 .closingActions{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap;margin-top:24px}
 .closingActions button{margin:0}
+.closingActions a.textlink{text-transform:none;letter-spacing:.02em;text-decoration:none;font-size:16px}
 button.textlink,.action{transition:color .3s,background-color .3s,box-shadow .3s}
 .textlink:hover{border-color:currentColor}
 #copyVenue{color:var(--foil)}
@@ -795,7 +796,7 @@ html:has(dialog[open]){overflow:hidden}
 
 <h2>Our <i>families</i></h2>
 <p class="lead">With our parents’ blessings, we invite you to join us as we take seven sacred steps together.</p>
-<div class="family"><div><h3>Siddhant Lath</h3><p><i>Son of</i><br>Mr. Sudhir Kumar Lath<br> Mrs. Sudha Lath</p></div><div><h3>Suhashini</h3><p><i>Daughter of</i><br>Mr. Umesh Naik<br> Mrs. Suman Naik</p></div></div>
+<div class="family"><div><h3>Siddhant Lath</h3><p><i>Son of</i><br>Mrs. Sudha Lath<br>Mr. Sudhir Kumar Lath</p></div><div><h3>Suhashini</h3><p><i>Daughter of</i><br>Mrs. Suman Naik<br>Mr. Umesh Naik</p></div></div>
 </div>
 <div class="ceremony rise">
  <div id="until" class="rule label">Until the wedding ceremony</div>
@@ -1214,6 +1215,10 @@ if(sectionHashes.includes(location.hash)){
  <div class="rise"><div class="sign">With love,</div>
  <p>Siddhant <i>&amp;</i> Suhashini</p>
  <div class="tag">#SiddhantWedsSuhashini</div>
+ <div class="closingActions">
+  <a class="textlink" href="https://www.instagram.com/solematesinlove/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @solematesinlove"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>@solematesinlove</a>
+  <a class="textlink" href="mailto:solemates2502@gmail.com"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>solemates2502@gmail.com</a>
+ </div>
  <div class="closingActions"><button class="textlink script-only" id="share"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 10l10-6M6 14l10 6"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/></svg>Share details</button><button id="replay" class="textlink"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M4 11a8 8 0 1 1 2 7M3 4v8h8"/></svg>Replay invitation</button></div>
  </div>
 </footer>
